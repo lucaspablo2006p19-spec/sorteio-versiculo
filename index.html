@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Palavra para o seu momento</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Lato:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #faf9f7;
+      font-family: 'Lato', sans-serif;
+    }
+
+    .wrap {
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .bg-art {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.05;
+      color: #a0855a;
+      z-index: 0;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 0.5px solid #ddd9d0;
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      max-width: 560px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.06);
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .card.fading {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .card.appearing {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.5s ease 0.05s, transform 0.5s ease 0.05s;
+    }
+
+    .icone {
+      font-size: 28px;
+      margin-bottom: 1rem;
+      display: block;
+      line-height: 1;
+    }
+
+    .humor {
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #999;
+      margin-bottom: 1.5rem;
+    }
+
+    .versiculo {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.45rem;
+      font-style: italic;
+      line-height: 1.65;
+      color: #2c2c2a;
+      margin-bottom: 1.5rem;
+    }
+
+    .referencia {
+      font-family: 'Lato', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      color: #888;
+      letter-spacing: 0.05em;
+    }
+
+    .separador {
+      width: 40px;
+      height: 0.5px;
+      background: #ddd9d0;
+      margin: 1.25rem auto;
+    }
+
+    .botoes {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn {
+      font-family: 'Lato', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      padding: 9px 20px;
+      border-radius: 8px;
+      border: 0.5px solid #ddd9d0;
+      background: #ffffff;
+      color: #2c2c2a;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn:hover { background: #f5f3ef; }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-destaque {
+      background: #2c2c2a;
+      color: #ffffff;
+      border-color: #2c2c2a;
+    }
+
+    .btn-destaque:hover { opacity: 0.85; background: #2c2c2a; }
+
+    .humor-selector {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 1.75rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .chip {
+      font-family: 'Lato', sans-serif;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 100px;
+      border: 0.5px solid #ddd9d0;
+      background: transparent;
+      color: #888;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.03em;
+    }
+
+    .chip.ativo {
+      background: #2c2c2a;
+      color: #ffffff;
+      border-color: #2c2c2a;
+    }
+
+    .chip:hover:not(.ativo) { background: #f5f3ef; }
+
+    .titulo-app {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #888;
+      letter-spacing: 0.08em;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    body.dark {
+  background: #1a1917;
+}
+
+.dark .card {
+  background: #242320;
+  border-color: #3a3835;
+  box-shadow: 0 4px 32px rgba(0,0,0,0.3);
+}
+
+.dark .versiculo { color: #f0ece4; }
+.dark .humor { color: #666; }
+.dark .referencia { color: #777; }
+.dark .separador { background: #3a3835; }
+
+.dark .btn {
+  background: #242320;
+  border-color: #3a3835;
+  color: #f0ece4;
+}
+.dark .btn:hover { background: #2e2c29; }
+
+.dark .btn-destaque {
+  background: #f0ece4;
+  color: #1a1917;
+  border-color: #f0ece4;
+}
+.dark .btn-destaque:hover { opacity: 0.85; background: #f0ece4; }
+
+.dark .chip {
+  border-color: #3a3835;
+  color: #666;
+}
+.dark .chip.ativo {
+  background: #f0ece4;
+  color: #1a1917;
+  border-color: #f0ece4;
+}
+.dark .chip:hover:not(.ativo) { background: #2e2c29; }
+
+.dark .titulo-app { color: #666; }
+  </style>
+</head>
+<body>
+
+<div class="wrap">
+  <svg class="bg-art" viewBox="0 0 560 520" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="80" cy="100" r="180" fill="currentColor" opacity="0.5"/>
+    <circle cx="480" cy="420" r="200" fill="currentColor" opacity="0.4"/>
+    <circle cx="280" cy="260" r="120" fill="currentColor" opacity="0.2"/>
+  </svg>
+
+  <p class="titulo-app">✦ Palavra para o seu momento ✦</p>
+
+  <div class="humor-selector" id="chips">
+    <button class="chip ativo" onclick="selecionarHumor('triste', this)">Triste</button>
+    <button class="chip" onclick="selecionarHumor('ansioso', this)">Ansioso</button>
+    <button class="chip" onclick="selecionarHumor('desmotivado', this)">Desmotivado</button>
+    <button class="chip" onclick="selecionarHumor('sozinho', this)">Sozinho</button>
+    <button class="chip" onclick="selecionarHumor('com_medo', this)">Com medo</button>
+    <button class="chip" onclick="selecionarHumor('em_pecado', this)">Em pecado</button>
+  </div>
+
+  <div class="card appearing" id="card">
+    <span class="icone" id="icone">🕊️</span>
+    <p class="humor" id="humor-label">Para quando você está triste</p>
+    <p class="versiculo" id="versiculo">"O Senhor está perto dos que têm o coração quebrantado e salva os de espírito abatido."</p>
+    <div class="separador"></div>
+    <p class="referencia" id="referencia">Salmos 34:18</p>
+  </div>
+
+  <div class="botoes">
+    <button class="btn btn-tema" onclick="alternarTema()" id="btn-tema">🌙 Modo escuro</button>
+    <button class="btn" onclick="sortear()">↻ Outro versículo</button>
+    <button class="btn btn-destaque" onclick="compartilhar()">Copiar</button>
+  </div>
+</div>
+
+<script>
+const versiculos = {
+  triste: [
+    { texto: "O Senhor está próximo dos que têm o coração partido e salva os de espírito esmagado.", ref: "Salmos 34:19 — Bíblia de Jerusalém", icone: "🕊️" },
+    { texto: "Lançai sobre ele toda a vossa ansiedade, pois ele tem cuidado de vós.", ref: "1 Pedro 5:7 — Bíblia de Jerusalém", icone: "🌿" },
+    { texto: "Felizes os que choram, porque serão consolados.", ref: "Mateus 5:5 — Bíblia de Jerusalém", icone: "🌧️" },
+    { texto: "Vinde a mim, todos os que estais fatigados e sobrecarregados, e eu vos aliviarei.", ref: "Mateus 11:28 — Bíblia de Jerusalém", icone: "🤍" },
+    { texto: "Ele cura os de coração partido e curativos suas feridas.", ref: "Salmos 147:3 — Bíblia de Jerusalém", icone: "💛" },
+  ],
+  ansioso: [
+    { texto: "Não vos inquieteis com nada; mas em tudo, pela oração e pela súplica, com ação de graças, apresentai as vossas petições a Deus.", ref: "Filipenses 4:6 — Bíblia de Jerusalém", icone: "🌸" },
+    { texto: "Porque eu sou o Senhor teu Deus que te segura pela mão direita e te diz: Não temas, eu te auxilio.", ref: "Isaías 41:13 — Bíblia de Jerusalém", icone: "✋" },
+    { texto: "E a paz de Deus, que ultrapassa todo o entendimento, guardará os vossos corações e as vossas mentes em Cristo Jesus.", ref: "Filipenses 4:7 — Bíblia de Jerusalém", icone: "☁️" },
+    { texto: "Confia ao Senhor o teu caminho, espera nele, e ele agirá.", ref: "Salmos 37:5 — Bíblia de Jerusalém", icone: "🌾" },
+    { texto: "Não temas, porque estou contigo; não te assombres, porque eu sou o teu Deus.", ref: "Isaías 41:10 — Bíblia de Jerusalém", icone: "🏔️" },
+  ],
+  desmotivado: [
+    { texto: "Tudo posso naquele que me fortalece.", ref: "Filipenses 4:13 — Bíblia de Jerusalém", icone: "⚡" },
+    { texto: "Não nos cansemos de fazer o bem, pois, se não desfalecermos, ceifaremos a seu tempo.", ref: "Gálatas 6:9 — Bíblia de Jerusalém", icone: "🌱" },
+    { texto: "Não te deixes vencer pelo mal, mas vence o mal com o bem.", ref: "Romanos 12:21 — Bíblia de Jerusalém", icone: "🔥" },
+    { texto: "Pois eu conheço os planos que tenho a vosso respeito — oráculo do Senhor — planos de prosperidade e não de desgraça, para vos dar um futuro e uma esperança.", ref: "Jeremias 29:11 — Bíblia de Jerusalém", icone: "🌅" },
+    { texto: "Os jovens se cansam e se fatigam, os adolescentes tropeçam; mas os que esperam no Senhor renovam suas forças.", ref: "Isaías 40:30–31 — Bíblia de Jerusalém", icone: "🦅" },
+  ],
+  sozinho: [
+    { texto: "Uma só coisa peço ao Senhor, uma só coisa desejo: habitar na casa do Senhor todos os dias da minha vida.", ref: "Salmos 27:4 — Bíblia de Jerusalém", icone: "🕯️" },
+    { texto: "Não te abandonarei nem te deixarei.", ref: "Hebreus 13:5 — Bíblia de Jerusalém", icone: "🤍" },
+    { texto: "E eis que estou convosco todos os dias até o fim do mundo.", ref: "Mateus 28:20 — Bíblia de Jerusalém", icone: "🌌" },
+    { texto: "Deus é para nós refúgio e fortaleza, auxílio sempre presente nas tribulações.", ref: "Salmos 46:2 — Bíblia de Jerusalém", icone: "⛰️" },
+    { texto: "O próprio Senhor marchará à tua frente, ele mesmo estará contigo, não te abandonará nem te deixará.", ref: "Deuteronômio 31:8 — Bíblia de Jerusalém", icone: "🚶" },
+  ],
+  com_medo: [
+    { texto: "Não te dei eu esta ordem: sê forte e corajoso? Não te atemorizes nem te espantes, porque o Senhor teu Deus está contigo em toda parte aonde fores.", ref: "Josué 1:9 — Bíblia de Jerusalém", icone: "🛡️" },
+    { texto: "Ainda que eu atravesse um vale tenebroso, não temerei mal algum, pois estais comigo.", ref: "Salmos 23:4 — Bíblia de Jerusalém", icone: "🌑" },
+    { texto: "O amor perfeito expulsa o temor.", ref: "1 João 4:18 — Bíblia de Jerusalém", icone: "💗" },
+    { texto: "Fortalecei as mãos frouxas, firmais os joelhos vacilantes. Dizei aos de coração angustiado: Coragem! Não temais.", ref: "Isaías 35:3–4 — Bíblia de Jerusalém", icone: "🔱" },
+    { texto: "Quando atravessares as águas, estarei contigo; quando atravessares os rios, não te submergirão.", ref: "Isaías 43:2 — Bíblia de Jerusalém", icone: "🌊" },
+  ],
+  em_pecado: [
+    { texto: "Tem piedade de mim, ó Deus, em tua bondade; em tua imensa compaixão apaga a minha iniquidade. Lava-me completamente da minha culpa, purifica-me do meu pecado.", ref: "Salmos 51:3–4 — Bíblia de Jerusalém", icone: "🙏" },
+    { texto: "Se dissermos que não temos pecado, enganamo-nos a nós mesmos e a verdade não está em nós. Se confessarmos os nossos pecados, ele é fiel e justo para nos perdoar os pecados e nos purificar de toda iniquidade.", ref: "1 João 1:8–9 — Bíblia de Jerusalém", icone: "🕊️" },
+    { texto: "Cria em mim, ó Deus, um coração puro, renova em meu interior um espírito firme. Não me rejeites longe de tua face, não retires de mim o teu espírito santo.", ref: "Salmos 51:12–13 — Bíblia de Jerusalém", icone: "✨" },
+    { texto: "Voltai ao Senhor vosso Deus, pois ele é bondoso e misericordioso, lento para a ira e rico em amor, e se arrepende do mal.", ref: "Joel 2:13 — Bíblia de Jerusalém", icone: "🌿" },
+    { texto: "O Filho do Homem veio procurar e salvar o que estava perdido.", ref: "Lucas 19:10 — Bíblia de Jerusalém", icone: "💗" },
+    { texto: "Mesmo que vossos pecados sejam como escarlate, tornar-se-ão brancos como a neve; mesmo que sejam vermelhos como a púrpura, tornar-se-ão como a lã.", ref: "Isaías 1:18 — Bíblia de Jerusalém", icone: "❄️" },
+  ]
+};
+
+let humorAtual = 'triste';
+let ultimoIndice = -1;
+
+function selecionarHumor(humor, el) {
+  humorAtual = humor;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('ativo'));
+  el.classList.add('ativo');
+  sortear();
+}
+
+function sortear() {
+  const lista = versiculos[humorAtual];
+  let idx;
+  do { idx = Math.floor(Math.random() * lista.length); } while (idx === ultimoIndice && lista.length > 1);
+  ultimoIndice = idx;
+  const v = lista[idx];
+
+  const card = document.getElementById('card');
+  card.classList.add('fading');
+  card.classList.remove('appearing');
+
+  setTimeout(() => {
+    document.getElementById('versiculo').textContent = `"${v.texto}"`;
+    document.getElementById('referencia').textContent = v.ref;
+    document.getElementById('icone').textContent = v.icone;
+
+    const labels = {
+      triste: 'Para quando você está triste',
+      ansioso: 'Para quando você está ansioso',
+      desmotivado: 'Para quando você está desmotivado',
+      sozinho: 'Para quando você se sente sozinho',
+      com_medo: 'Para quando você tem medo',
+      em_pecado: 'Para quando você caiu em tentação'
+    };
+    document.getElementById('humor-label').textContent = labels[humorAtual];
+
+    card.classList.remove('fading');
+    card.classList.add('appearing');
+  }, 320);
+}
+
+function compartilhar() {
+  const v = document.getElementById('versiculo').textContent;
+  const r = document.getElementById('referencia').textContent;
+  const texto = `${v}\n— ${r}`;
+  navigator.clipboard.writeText(texto).then(() => {
+    const btn = event.target;
+    btn.textContent = '✓ Copiado!';
+    setTimeout(() => btn.textContent = 'Copiar', 2000);
+  });
+}
+(function() {
+  if (localStorage.getItem('tema') === 'dark') {
+    document.body.classList.add('dark');
+    document.getElementById('btn-tema').textContent = '☀️ Modo claro';
+  }
+})();
+function alternarTema() {
+  const isDark = document.body.classList.toggle('dark');
+  const btn = document.getElementById('btn-tema');
+  btn.textContent = isDark ? '☀️ Modo claro' : '🌙 Modo escuro';
+  localStorage.setItem('tema', isDark ? 'dark' : 'light');
+}
+
+sortear();
+</script>
+
+</body>
+</html>
